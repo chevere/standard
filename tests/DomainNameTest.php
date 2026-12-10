@@ -43,30 +43,39 @@ final class DomainNameTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string, string}>
      */
     public static function dataProviderInvalid(): array
     {
         return [
-            'empty' => [''],
-            'no dot' => ['localhost'],
-            'space inside' => ['img example.com'],
-            'underscore' => ['img_x.example.com'],
-            'leading hyphen' => ['-img.example.com'],
-            'empty label' => ['img..example.com'],
-            'scheme' => ['https://img.example.com'],
-            'path' => ['img.example.com/path'],
-            'label too long' => [str_repeat('a', 64) . '.example.com'],
-            'ending numeric' => ['example.123'],
-            'IPv4' => ['127.0.0.1'],
-            'IPv6' => ['[::1]'],
+            'empty' => ['', 'Empty domain name'],
+            'whitespace only' => ['   ', 'Empty domain name'],
+            'dot only' => [' . ', 'Empty domain name'],
+            'no dot' => ['localhost', 'Invalid domain name `localhost`'],
+            'no dot normalized' => [' LOCALHOST. ', 'Invalid domain name `localhost`'],
+            'space inside' => ['Img Example.com', 'Invalid domain name `img example.com`'],
+            'underscore' => ['img_x.example.com', 'Invalid domain name `img_x.example.com`'],
+            'underscore idn' => ['Ünder_score.com', 'Invalid domain name `xn--nder_score-8db.com`'],
+            'leading hyphen' => ['-img.example.com', 'Invalid domain name `-img.example.com`'],
+            'empty label' => [' IMG..Example.com. ', 'Invalid domain name `IMG..Example.com`'],
+            'empty label idn' => ['Café..com', 'Invalid domain name `Café..com`'],
+            'scheme' => ['https://img.example.com', 'Invalid domain name `https://img.example.com`'],
+            'path' => ['img.example.com/path', 'Invalid domain name `img.example.com/path`'],
+            'label too long' => [
+                str_repeat('a', 64) . '.example.com',
+                'Invalid domain name `' . str_repeat('a', 64) . '.example.com`',
+            ],
+            'ending numeric' => ['Example.123', 'Invalid domain name `example.123`'],
+            'IPv4' => ['127.0.0.1', 'Invalid domain name `127.0.0.1`'],
+            'IPv6' => ['[::1]', 'Invalid domain name `[::1]`'],
         ];
     }
 
     #[DataProvider('dataProviderInvalid')]
-    public function testNormalizeInvalid(string $input): void
+    public function testNormalizeInvalid(string $input, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
         DomainName::normalize($input);
     }
 }

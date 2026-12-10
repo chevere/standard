@@ -28,7 +28,7 @@ final class DomainName
     {
         $domain = rtrim(trim($domain), '.');
         if ($domain === '') {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException('Empty domain name');
         }
         $ascii = idn_to_ascii(
             $domain,
@@ -36,14 +36,14 @@ final class DomainName
             INTL_IDNA_VARIANT_UTS46
         );
         if ($ascii === false) {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException("Invalid domain name `{$domain}`");
         }
         $ascii = strtolower($ascii);
         if (! str_contains($ascii, '.')
             || filter_var($ascii, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false
             || ! ctype_alpha(substr($ascii, -1))
         ) {
-            throw new InvalidArgumentException();
+            throw new InvalidArgumentException("Invalid domain name `{$ascii}`");
         }
 
         return $ascii;
